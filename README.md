@@ -75,7 +75,7 @@ composer global require wp-coding-standards/wpcs phpcompatibility/phpcompatibili
 phpcs --standard=phpcs.xml.dist
 ```
 
-Every change is tested with WordPress 6.2 and with the newest one ([tests.yml](.github/workflows/tests.yml)).
+Every change is tested with WordPress 6.2 on PHP 7.4 and with the newest one ([tests.yml](.github/workflows/tests.yml)).
 
 ## A new version
 

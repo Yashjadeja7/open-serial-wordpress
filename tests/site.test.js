@@ -391,9 +391,18 @@ test('addresses other plugins made WordPress forget come back', { skip }, async 
 });
 
 test('nothing it does leaves a warning in the log', { skip }, () => {
-  const lines = wp.log().split('\n').filter((l) => /open-serial/.test(l.replaceAll(wp.dir, '')) || /PHP (Fatal|Parse|Deprecated|Notice)/.test(l));
-  // The database plugin, and an old WordPress in a new PHP, have warnings of their own.
-  assert.deepEqual(lines.filter((l) => !/sqlite-database-integration|get_class\(\) without arguments/.test(l)), []);
+  // One message each. Where PHP says how it got there (Xdebug does), a warning in WordPress's own code that this
+  // plugin caused shows too.
+  const messages = [];
+  for (const line of wp.log().split('\n')) {
+    if (/^\[[^\]]+\] (?!PHP +(Stack trace:|\d+\. ))/.test(line)) messages.push([line]);
+    else if (messages.length) messages.at(-1).push(line);
+  }
+  const ours = messages.filter((m) => /open-serial\//.test(m.join('\n').replaceAll(wp.dir, '')) || /PHP (Fatal|Parse|Warning|Deprecated|Notice)/.test(m[0]))
+    // The database plugin, an old WordPress in a new PHP, and a WordPress that may not call home have warnings of their own.
+    .filter((m) => !/sqlite-database-integration|get_class\(\) without arguments|Something may be wrong with WordPress\.org/.test(m[0]));
+  const from = (m) => m.filter((l) => /open-serial\//.test(l.replaceAll(wp.dir, ''))).map((l) => /[^/]+\.php:\d+/.exec(l)?.[0]).at(-1);
+  assert.deepEqual([...new Set(ours.map((m) => `${m[0].replace(/^\[[^\]]+\] /, '')} (from ${from(m) || 'elsewhere'})`))], []);
 });
 
 test('switched off it keeps everything, deleted it leaves nothing behind', { skip }, async () => {

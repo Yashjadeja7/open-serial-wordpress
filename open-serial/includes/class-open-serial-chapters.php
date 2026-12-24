@@ -435,7 +435,14 @@ class Open_Serial_Chapters {
 		ob_start();
 		// Plugins that protect posts ask "is this the page of one post?" and "who is reading?".
 		$page                    = new WP_Query();
-		$page->query_vars        = $page->fill_query_vars( array( 'p' => $post->ID ) );
+		$page->query_vars        = $page->fill_query_vars(
+			array(
+				'p'                      => $post->ID,
+				'fields'                 => 'all',
+				'update_post_term_cache' => true,
+				'update_post_meta_cache' => true,
+			)
+		);
 		$page->posts             = array( $post );
 		$page->post_count        = 1;
 		$page->found_posts       = 1;
