@@ -12,6 +12,9 @@ const net = require('node:net');
 const { spawn, spawnSync } = require('node:child_process');
 
 const PLUGIN = path.resolve(__dirname, '../open-serial');
+// A debugger makes PHP three times slower, and websites don't run one. XDEBUG_MODE=develop brings it back, and with it
+// how PHP got to each warning.
+process.env.XDEBUG_MODE ??= 'off';
 const { WP_DIR, WP_SQLITE } = process.env;
 
 const freePort = () => new Promise((done) => { const s = net.createServer().listen(0, '127.0.0.1', () => { const { port } = s.address(); s.close(() => done(port)); }); });
